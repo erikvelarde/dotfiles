@@ -32,3 +32,14 @@ action = "Paste"
 # key = "C"
 # mods = "Control"
 # action = "Copy"
+
+# Ctrl+, / Ctrl+. send Ctrl-P / Ctrl-N (up/down in the fzf-tab completion popup)
+[[keyboard.bindings]]
+key = ","
+mods = "Control"
+chars = "\u0010"
+
+[[keyboard.bindings]]
+key = "."
+mods = "Control"
+chars = "\u000e"

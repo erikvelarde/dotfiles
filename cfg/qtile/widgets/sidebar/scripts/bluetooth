@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bluetooth helper for the eww bar / menu. Prints JSON for the `status` and `list` commands.
-#   status | list | scan | power | toggle MAC | forget MAC
+#   status | list | scan | power | toggle MAC | trust MAC | forget MAC
 cfg="$HOME/.config/qtile/widgets/sidebar"
 ICON_ON=$'\U000f00af'
 ICON_OFF=$'\U000f00b2'
@@ -47,10 +47,11 @@ status() {
 
 list() {
   powered || { echo '[]'; return; }
-  local mac name info paired connected icon battery
+  local mac name info paired connected trusted icon battery
   while read -r _ mac name; do
     info=$(bluetoothctl info "$mac" 2>/dev/null)
-    paired=false; connected=false
+    paired=false; connected=false; trusted=false
+    grep -q 'Trusted: yes' <<<"$info" && trusted=true
     grep -q 'Paired: yes' <<<"$info" && paired=true
     grep -q 'Connected: yes' <<<"$info" && connected=true
     # skip unnamed devices (name is just the MAC with dashes)
@@ -58,8 +59,8 @@ list() {
     battery=$(dev_battery "$info")
     icon=$(dev_icon "$(awk '/Icon:/ {print $2}' <<<"$info")")
     jq -nc --arg mac "$mac" --arg name "$name" --arg icon "$icon" \
-      --argjson paired "$paired" --argjson connected "$connected" --argjson battery "$battery" \
-      '{mac: $mac, name: $name, icon: $icon, paired: $paired, connected: $connected, battery: $battery}'
+      --argjson paired "$paired" --argjson trusted "$trusted" --argjson connected "$connected" --argjson battery "$battery" \
+      '{mac: $mac, name: $name, icon: $icon, paired: $paired, trusted: $trusted, connected: $connected, battery: $battery}'
   done < <(bluetoothctl devices 2>/dev/null) |
     jq -sc 'sort_by([(.connected | not), (.paired | not), .name])'
 }
@@ -73,9 +74,10 @@ case "$1" in
   list) list ;;
   scan)
     powered || bluetoothctl power on >/dev/null
+    bluetoothctl pairable on >/dev/null 2>&1
     eww -c "$cfg" update bt_scanning=true >/dev/null 2>&1
-    # refresh the list a few times while discovery runs
-    bluetoothctl --timeout 10 scan on >/dev/null 2>&1 &
+    # refresh the list a few times while discovery runs (earbuds can take a while to show up / get a name)
+    bluetoothctl --timeout 30 scan on >/dev/null 2>&1 &
     scan_pid=$!
     while kill -0 "$scan_pid" 2>/dev/null; do
       sleep 2
@@ -98,10 +100,26 @@ case "$1" in
       out=$(bluetoothctl disconnect "$mac" 2>&1)
     else
       if ! grep -q 'Paired: yes' <<<"$info"; then
-        bluetoothctl pair "$mac" >/dev/null 2>&1
-        bluetoothctl trust "$mac" >/dev/null 2>&1
+        # BlueZ forgets unpaired devices ~30s after discovery stops, so keep discovering while we pair
+        bluetoothctl pairable on >/dev/null 2>&1
+        bluetoothctl --timeout 25 scan on >/dev/null 2>&1 &
+        scan_pid=$!
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          bluetoothctl info "$mac" >/dev/null 2>&1 && break
+          sleep 1
+        done
+        out=$(bluetoothctl pair "$mac" 2>&1)
+        if grep -qE 'Pairing successful|AlreadyExists' <<<"$out"; then
+          bluetoothctl trust "$mac" >/dev/null 2>&1
+          out=$(bluetoothctl connect "$mac" 2>&1)
+        fi
+        kill "$scan_pid" 2>/dev/null
+        bluetoothctl scan off >/dev/null 2>&1
+      else
+        out=$(bluetoothctl connect "$mac" 2>&1)
       fi
-      out=$(bluetoothctl connect "$mac" 2>&1)
+      # a device you connect to by hand becomes auto-connect (trusted)
+      grep -q 'Connection successful' <<<"$out" && bluetoothctl trust "$mac" >/dev/null 2>&1
     fi
     grep -qiE 'fail|error|not available' <<<"$out" &&
       notify-send -u low "Bluetooth" "$(tail -n1 <<<"$out")"
@@ -109,9 +127,17 @@ case "$1" in
     refresh
     eww -c "$cfg" update bt="$(status)" >/dev/null 2>&1
     ;;
+  trust)
+    if bluetoothctl info "$2" 2>/dev/null | grep -q 'Trusted: yes'; then
+      bluetoothctl untrust "$2" >/dev/null 2>&1
+    else
+      bluetoothctl trust "$2" >/dev/null 2>&1
+    fi
+    refresh
+    ;;
   forget)
     bluetoothctl remove "$2" >/dev/null 2>&1
     refresh
     ;;
-  *) echo "usage: $0 status|list|scan|power|toggle MAC|forget MAC" >&2; exit 1 ;;
+  *) echo "usage: $0 status|list|scan|power|toggle MAC|trust MAC|forget MAC" >&2; exit 1 ;;
 esac

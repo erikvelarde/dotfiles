@@ -139,6 +139,9 @@ tooltip label { color: $white; }
 .dsub { font-size: 10px; color: $dim; }
 .forget { font-family: "Symbols Nerd Font"; color: $dim; padding: 0 4px; }
 .forget:hover { color: $red; }
+.autoc { font-family: "Symbols Nerd Font"; color: $dim; padding: 0 4px; }
+.autoc.on { color: $yellow; }
+.autoc:hover { color: $yellow; }
 .btempty { color: $dim; padding: 14px 0; }
 
 // ---------- battery ----------
@@ -147,6 +150,23 @@ tooltip label { color: $white; }
 .battery.low .icon, .battery.low .val { color: $yellow; }
 .battery.critical .icon, .battery.critical .val { color: $red; }
 .battery:hover .val { color: $white; }
+
+.volmenu {
+  background-color: $bg;
+  border: 1px solid $track;
+  border-radius: 12px;
+  padding: 12px;
+}
+.volbtn {
+  background-color: $surface;
+  color: $white;
+  border-radius: 8px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 15px;
+}
+.volbtn:hover { background-color: $track; }
 
 .batmenu {
   background-color: $bg;

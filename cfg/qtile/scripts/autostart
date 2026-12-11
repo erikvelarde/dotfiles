@@ -7,14 +7,19 @@ qdir="$HOME/.config/qtile"
 
 # config picom
 picom &
+libinput-gestures &
 udiskie -t &
 nm-applet &
+"$qdir"/scripts/bt_autoconnect &
 pkill -f scripts/bt_volume; "$qdir"/scripts/bt_volume &
 
 # audio server (needed for bluetooth audio devices: A2DP/HFP)
 systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service
 
-xrandr --output VGA1 --brightness 0.63  # my external monitor
+# restore saved tmux sessions (only if no tmux server is running yet)
+tmux info &>/dev/null || "$HOME/.config/tmux/scripts/tmux-restore" >"$HOME/.cache/tmux-restore.log" 2>&1 &
+
+xrandr --output VGA1 --brightness 0.63 # my external monitor
 xrandr --output LVDS1 --brightness 1 
 xrandr --output LVDS1 --mode 1366x768 --output VGA1 --mode 1440x900 --left-of LVDS1 
 xbacklight -set 20
@@ -29,6 +34,7 @@ pkill -9 polybar
 pkill -9 eww
 
 "$qdir"/scripts/sidebar_setup --up
-redshift -c ~/.config/redshift/redshift.conf &
+# eye care starts off; clear any manual temperature left from the last session
+rm -f "$HOME/.cache/eyecare_temp"
 
 pkill -x xcape

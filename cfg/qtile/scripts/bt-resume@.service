@@ -1,0 +1,11 @@
+[Unit]
+Description=Reconnect bluetooth devices after resume
+After=suspend.target hibernate.target hybrid-sleep.target
+
+[Service]
+User=%I
+Type=oneshot
+ExecStart=/home/%I/.config/qtile/scripts/bt_autoconnect
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target

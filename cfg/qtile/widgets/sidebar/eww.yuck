@@ -3,7 +3,7 @@
 ;; ---------- data ----------
 ;; EWW_RAM / EWW_CPU / EWW_DISK / EWW_TIME are built in (no processes spawned)
 (deflisten workspaces :initial "[]" "~/.config/qtile/widgets/sidebar/scripts/workspaces")
-(deflisten volume :initial "{\"vol\":0,\"muted\":false}" "~/.config/qtile/widgets/sidebar/scripts/volume")
+(deflisten volume :initial "{\"vol\":0,\"muted\":false,\"hp\":false}" "~/.config/qtile/widgets/sidebar/scripts/volume")
 (defpoll wifi :interval "10s" :initial "{\"signal\":0,\"ssid\":\"\",\"icon\":\"\",\"on\":false}" "~/.config/qtile/widgets/sidebar/scripts/wifi")
 (defpoll brightness :interval "5s" :initial "0" "brightnessctl -m | cut -d, -f4 | tr -d %")
 (defvar show_date false)
@@ -70,10 +70,10 @@
 
 (defwidget controls_w []
   (box :class "module stats" :space-evenly false :spacing 12
-    (stat :class "vol ${volume.muted ? 'muted' : ''}" :icon {volume.muted ? "" : ""}
+    (stat :class "vol ${volume.muted ? 'muted' : ''}" :icon {volume.hp ? (volume.muted ? "󰟎" : "󰋋") : (volume.muted ? "" : "")}
           :value {volume.vol} :text {volume.muted ? "off" : "${volume.vol}%"}
-          :tip "Volume ${volume.vol}% (click mute, scroll change, right-click mixer)"
-          :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+          :tip "Volume ${volume.vol}% (click slider, scroll change, right-click mixer)"
+          :onclick "~/.config/qtile/widgets/sidebar/scripts/popup toggle volume &"
           :onrightclick "pavucontrol &"
           :onscroll "if [ {} = up ]; then wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; else wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; fi")
     (stat :class "bri" :icon "󰃠"
@@ -95,6 +95,22 @@
       (box :class "stat bt ${bt.on ? '' : 'off'} ${bt.connected > 0 ? 'connected' : ''}"
            :tooltip {bt.on ? (bt.connected > 0 ? "Connected: ${bt.name}${bt.battery >= 0 ? ' · ' + bt.battery + '%' : ''}" : "Bluetooth on") : "Bluetooth off"}
         (label :class "icon" :text {bt.icon})))))
+
+;; ---------- volume popup ----------
+(defwidget volume_menu_w []
+  (box :class "volmenu" :orientation "v" :space-evenly false :spacing 10
+    (box :space-evenly false :spacing 8
+      (label :class "bttitle" :halign "start" :hexpand true :text "Volume")
+      (label :class "bv" :text {volume.muted ? "muted" : "${volume.vol}%"}))
+    (box :class "volrow" :space-evenly false :spacing 8
+      (eventbox :cursor "pointer" :tooltip "Mute / unmute"
+                :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+        (label :class "sicon ${volume.muted ? 'muted' : ''}"
+               :text {volume.hp ? (volume.muted ? "󰟎" : "󰋋") : (volume.muted ? "󰝟" : "󰕾")}))
+      (button :class "volbtn" :onclick "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" "−")
+      (scale :class "sscale" :hexpand true :min 0 :max 101 :value {volume.vol}
+             :onchange "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ {}%")
+      (button :class "volbtn" :onclick "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" "+"))))
 
 ;; ---------- battery ----------
 (defwidget battery_w []
@@ -138,10 +154,14 @@
         (box :orientation "v" :space-evenly false :halign "start" :valign "center"
           (label :class "dname" :halign "start" :limit-width 26 :text {d.name})
           (label :class "dsub" :halign "start"
-                 :text {bt_busy == d.mac ? "working..." : (d.connected ? "Connected" : (d.paired ? "Paired" : "Available"))}))))
+                 :text {bt_busy == d.mac ? "working..." : (d.connected ? "Connected" : (d.paired ? (d.trusted ? "Paired · auto-connect" : "Paired") : "Available"))}))))
     (label :class "dbat ${d.battery <= 15 ? 'critical' : (d.battery <= 30 ? 'low' : '')}"
            :visible {d.connected && d.battery >= 0}
            :text "${d.battery <= 15 ? '󰁺' : (d.battery <= 30 ? '󰁻' : (d.battery <= 50 ? '󰁾' : (d.battery <= 80 ? '󰂀' : '󰁹')))} ${d.battery}%")
+    (eventbox :cursor "pointer"
+              :tooltip {d.trusted ? "Auto-connect: on (click to disable)" : "Auto-connect: off (click to enable)"}
+              :onclick "~/.config/qtile/widgets/sidebar/scripts/bluetooth trust ${d.mac} &"
+      (label :class "autoc ${d.trusted ? 'on' : ''}" :text {d.trusted ? "󰓎" : "󰓒"}))
     (eventbox :cursor "pointer" :visible {d.paired}
               :tooltip "Forget device"
               :onclick "~/.config/qtile/widgets/sidebar/scripts/bluetooth forget ${d.mac} &"
@@ -347,6 +367,14 @@
   :stacking "fg"
   :wm-ignore false
   (bt_menu_w))
+
+(defwindow volume_menu
+  :monitor 0
+  :geometry (geometry :x "8px" :y "38px" :width "300px" :anchor "top right")
+  :windowtype "dock"
+  :stacking "fg"
+  :wm-ignore false
+  (volume_menu_w))
 
 (defwindow battery_menu
   :monitor 0

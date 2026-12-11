@@ -29,6 +29,12 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$comment"
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
+# TAB opens the completion menu (→ still accepts the ghost-text suggestion)
+# Completion menu navigation: Ctrl+, = up, Ctrl+. = down (Alacritty sends ^P / ^N)
+zmodload zsh/complist
+bindkey -M menuselect '^P' up-line-or-history
+bindkey -M menuselect '^N' down-line-or-history
+
 # Syntax highlighting (plugin itself is sourced at the very end of this file)
 typeset -gA ZSH_HIGHLIGHT_STYLES
 ZSH_HIGHLIGHT_STYLES[command]="fg=$green"

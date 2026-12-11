@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Prints {"vol":N,"muted":bool} now and on every sink change.
+# Prints {"vol":N,"muted":bool,"hp":bool} now and on every sink change.
+# hp = default sink is headphones (bluetooth sink, or a headphone/headset port).
 print_vol() {
-  local vol muted
+  local vol muted hp sink
   vol=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n1 | tr -d %)
   [[ $(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}') == yes ]] && muted=true || muted=false
-  echo "{\"vol\":${vol:-0},\"muted\":$muted}"
+  sink=$(pactl get-default-sink)
+  hp=$(pactl -f json list sinks 2>/dev/null | jq --arg s "$sink" \
+    '[.[] | select(.name == $s) | (.name | startswith("bluez_output")) or ((.active_port // "") | test("head(phone|set)"))] | any')
+  echo "{\"vol\":${vol:-0},\"muted\":$muted,\"hp\":${hp:-false}}"
 }
 
 # wait for the audio server (it may start after the bar)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Open/close the bar popups. Only one is open at a time; a transparent
 # catcher window behind them closes everything when clicked.
-#   popup toggle bluetooth|battery|settings|notifications | popup close
+#   popup toggle bluetooth|volume|battery|settings|notifications | popup close
 cfg="$HOME/.config/qtile/widgets/sidebar"
 eww_() { eww -c "$cfg" "$@"; }
 
@@ -9,14 +9,14 @@ is_open() { eww_ active-windows 2>/dev/null | grep -q "^$1:"; }
 
 close_all() {
   eww_ update settings_open=false >/dev/null 2>&1
-  eww_ close bluetooth_menu battery_menu settings_menu notifications_menu popup_catcher >/dev/null 2>&1
+  eww_ close bluetooth_menu volume_menu battery_menu settings_menu notifications_menu popup_catcher >/dev/null 2>&1
 }
 
 case "$1" in
   close) close_all ;;
   toggle)
     win="${2}_menu"
-    case "$2" in bluetooth|battery|settings|notifications) ;; *) echo "usage: $0 toggle bluetooth|battery|settings|notifications" >&2; exit 1 ;; esac
+    case "$2" in bluetooth|volume|battery|settings|notifications) ;; *) echo "usage: $0 toggle bluetooth|volume|battery|settings|notifications" >&2; exit 1 ;; esac
     if is_open "$win"; then
       close_all
     else
@@ -38,5 +38,5 @@ case "$1" in
       eww_ open "$win"
     fi
     ;;
-  *) echo "usage: $0 toggle bluetooth|battery|settings|notifications | close" >&2; exit 1 ;;
+  *) echo "usage: $0 toggle bluetooth|volume|battery|settings|notifications | close" >&2; exit 1 ;;
 esac
