@@ -184,7 +184,12 @@ keymap.set("n", "<leader>;", "<cmd>%bd|e#<cr>")
 keymap.set("n", "fy", "<cmd>Telescope neoclip a<cr>", { silent = true })
 
 -- Diagnostics
-keymap.set("n", "<leader>ld", vim.diagnostic.setloclist, { desc = "List Diagnostics in Location List" })
+keymap.set(
+	"n",
+	"<leader>ld",
+	"<cmd>Telescope diagnostics bufnr=0 initial_mode=normal wrap_results=true line_width=full<CR>",
+	{ desc = "List Diagnostics in a popup" }
+)
 -- keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to Previous Diagnostic" })
 -- keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Go to Next Diagnostic" })
 keymap.set("n", "<leader>sd", "<cmd>Telescope diagnostics<CR>", { desc = "Search Diagnostics" })
@@ -314,3 +319,12 @@ vim.keymap.set("n", "do", function()
 		require("config.core.doc_popup").hover()
 	end
 end, { desc = "Open symbol docs in a popup" })
+
+-- explain the errors on the current line (in diff mode "dp" keeps meaning "diff put")
+vim.keymap.set("n", "dp", function()
+	if vim.wo.diff then
+		vim.cmd("normal! dp")
+	else
+		require("config.core.doc_popup").diagnostic()
+	end
+end, { desc = "Explain line errors in a popup" })

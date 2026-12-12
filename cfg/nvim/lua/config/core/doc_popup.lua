@@ -16,7 +16,7 @@ local function open(lines, resume_insert)
 		col = math.floor((vim.o.columns - width) / 2),
 		style = "minimal",
 		border = "rounded",
-		title = " docs (q to close) ",
+		title = " q to close ",
 		title_pos = "center",
 	})
 	vim.lsp.util.stylize_markdown(buf, lines, { width = width })
@@ -84,6 +84,27 @@ function M.hover()
 		end
 		vim.notify("No docs for this symbol", vim.log.levels.WARN)
 	end)
+end
+
+-- normal mode: full explanation of the errors and warnings on the current line
+function M.diagnostic()
+	local found = vim.diagnostic.get(0, { lnum = vim.api.nvim_win_get_cursor(0)[1] - 1 })
+	if #found == 0 then
+		vim.notify("No errors on this line", vim.log.levels.WARN)
+		return
+	end
+	table.sort(found, function(a, b)
+		return a.severity < b.severity
+	end)
+	local lines = {}
+	for _, d in ipairs(found) do
+		local from = table.concat({ d.source, d.code and tostring(d.code) }, " ")
+		table.insert(lines, "**" .. vim.diagnostic.severity[d.severity] .. "** " .. from)
+		vim.list_extend(lines, vim.split(d.message, "\n"))
+		table.insert(lines, "")
+	end
+	table.remove(lines)
+	open(lines, false)
 end
 
 return M

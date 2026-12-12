@@ -33,6 +33,8 @@ return {
 						["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
 					},
 					n = {
+						["<C-k>"] = actions.move_selection_previous,
+						["<C-j>"] = actions.move_selection_next,
 						["q"] = require("telescope.actions").close,
 						["d"] = require("telescope.actions").delete_buffer,
 						["J"] = require("telescope.actions").preview_scrolling_down,
