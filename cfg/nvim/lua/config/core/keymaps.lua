@@ -8,7 +8,7 @@ local keymap = vim.keymap
 
 keymap.set("i", "jk", "<ESC>", { silent = true })
 
-keymap.set("v", "ii", "<ESC>", { silent = true })
+keymap.set("x", "ii", "<ESC>", { silent = true })
 
 -- create a new file
 keymap.set("n", "<leader>jf", ":tabnew | w ")
@@ -17,7 +17,7 @@ keymap.set("n", "<leader>jf", ":tabnew | w ")
 keymap.set("n", ",a", "gg=G")
 
 -- folding code
-keymap.set("v", "fc", ":fold <CR>")
+keymap.set("x", "fc", ":fold <CR>")
 
 -- save file
 keymap.set("n", "<leader>s", ":w <CR>")
@@ -30,7 +30,7 @@ keymap.set("n", "<leader>b", "<cmd>NvimTreeToggle<CR>", { silent = true })
 keymap.set("n", "<leader>nh", ":nohl<CR>", { silent = true })
 
 -- delete single character without copying into register
-keymap.set({ "n", "v" }, "x", '"_x', { silent = true })
+keymap.set({ "n", "x" }, "x", '"_x', { silent = true })
 
 -- copy code into your clipboard
 keymap.set("n", "<leader>mn", ":set clipboard=unnamedplus | echo 'clipboard enabled' <CR>", { silent = true })
@@ -60,8 +60,8 @@ keymap.set("n", "<A-k>", ":m-2<CR>==", { silent = true })
 keymap.set("n", "<A-j>", ":m+<CR>==", { silent = true })
 
 -- move entire lines of code
-keymap.set("v", "<A-J>", ":m '>+1<CR>gv=gv", { silent = true })
-keymap.set("v", "<A-K>", ":m '<-2<CR>gv=gv", { silent = true })
+keymap.set("x", "<A-J>", ":m '>+1<CR>gv=gv", { silent = true })
+keymap.set("x", "<A-K>", ":m '<-2<CR>gv=gv", { silent = true })
 
 keymap.set("n", "mm", ":put 1 <CR>", { silent = true })
 
@@ -82,31 +82,31 @@ keymap.set("n", "<leader>x", ":bdelete <CR>==", { silent = true })
 
 -- quotes, square "and curly brackets" completition
 -- exaple text ->  "example text"
-keymap.set("v", '"', 'di "<ESC>pa" <ESC>x', { silent = true })
-keymap.set("v", "fff", 'di "<ESC>pa" <ESC>x', { silent = true })
+keymap.set("x", '"', 'di "<ESC>pa" <ESC>x', { silent = true })
+keymap.set("x", "fff", 'di "<ESC>pa" <ESC>x', { silent = true })
 
 -- exaple text ->  `example text`
-keymap.set("v", "`", "di `<ESC>pa` <ESC>x", { silent = true })
-keymap.set("v", "ffj", "di `<ESC>pa` <ESC>x", { silent = true })
+keymap.set("x", "`", "di `<ESC>pa` <ESC>x", { silent = true })
+keymap.set("x", "ffj", "di `<ESC>pa` <ESC>x", { silent = true })
 
 -- exaple text ->  'example text'
-keymap.set("v", "'", "di '<ESC>pa' <ESC>x", { silent = true })
-keymap.set("v", "ffh", "di '<ESC>pa' <ESC>x", { silent = true })
+keymap.set("x", "'", "di '<ESC>pa' <ESC>x", { silent = true })
+keymap.set("x", "ffh", "di '<ESC>pa' <ESC>x", { silent = true })
 
 -- exaple text ->  (example text)
-keymap.set("v", "(", "di (<ESC>pa) <ESC>x", { silent = true })
-keymap.set("v", ")", "di (<ESC>pa) <ESC>x", { silent = true })
-keymap.set("v", "ffg", "di (<ESC>pa) <ESC>x", { silent = true })
+keymap.set("x", "(", "di (<ESC>pa) <ESC>x", { silent = true })
+keymap.set("x", ")", "di (<ESC>pa) <ESC>x", { silent = true })
+keymap.set("x", "ffg", "di (<ESC>pa) <ESC>x", { silent = true })
 
 -- exaple text ->  [example text]
-keymap.set("v", "[", "di [<ESC>pa] <ESC>x", { silent = true })
-keymap.set("v", "]", "di [<ESC>pa] <ESC>x", { silent = true })
-keymap.set("v", "ffd", "di [<ESC>pa] <ESC>x", { silent = true })
+keymap.set("x", "[", "di [<ESC>pa] <ESC>x", { silent = true })
+keymap.set("x", "]", "di [<ESC>pa] <ESC>x", { silent = true })
+keymap.set("x", "ffd", "di [<ESC>pa] <ESC>x", { silent = true })
 
 -- exaple text ->  {example text}
-keymap.set("v", "{", "di {<ESC>pa} <ESC>x", { silent = true })
-keymap.set("v", "}", "di {<ESC>pa} <ESC>x", { silent = true })
-keymap.set("v", "ffk", "di {<ESC>pa} <ESC>x", { silent = true })
+keymap.set("x", "{", "di {<ESC>pa} <ESC>x", { silent = true })
+keymap.set("x", "}", "di {<ESC>pa} <ESC>x", { silent = true })
+keymap.set("x", "ffk", "di {<ESC>pa} <ESC>x", { silent = true })
 
 -- restart lsp server
 keymap.set("n", "<leader>rs", ":LspRestart<CR>") -- mapping to restart lsp if necessary
@@ -200,15 +200,15 @@ keymap.set("n", "T", '<cmd>lua require("harpoon.ui").nav_prev()<CR>', { desc = "
 -- keymap.set("n", "1", "<CMD> lua vim.lsp.buf.format()<CR>", { desc = "formatting code." })
 
 keymap.set("n", "ciw", '"_ciw', { noremap = true, silent = true })
-keymap.set("v", "c", '"_c', { noremap = true, silent = true })
+keymap.set("x", "c", '"_c', { noremap = true, silent = true })
 --
 keymap.set("n", "d$", '"_d$', { noremap = true, silent = true })
-keymap.set("v", "d$", '"_d$', { noremap = true, silent = true })
+keymap.set("x", "d$", '"_d$', { noremap = true, silent = true })
 
 -- vim.api.n_set_keymap("n", "d", '"_d', { noremap = true, silent = true })
 -- vim.api.nvim_set_keymap("v", "d", '"_d', { noremap = true, silent = true })
 keymap.set("n", "c", '"_c', { noremap = true, silent = true })
-keymap.set("v", "c", '"_c', { noremap = true, silent = true })
+keymap.set("x", "c", '"_c', { noremap = true, silent = true })
 
 local function toggle_focus_mode()
 	if vim.opt.laststatus:get() == 0 then
@@ -305,3 +305,12 @@ vim.keymap.set("n", "<leader>wvh", "<C-w>t<C-w>H", { desc = "Convert horizontal 
 vim.keymap.set("n", "<leader>whv", "<C-w>t<C-w>K", { desc = "Convert vertical to horizontal" })
 -- Convert vertical to horizontal
 vim.keymap.set("n", "<leader>whv", "<C-w>t<C-w>K", { desc = "Convert vertical to horizontal" })
+
+-- open the docs of the symbol under the cursor (in diff mode "do" keeps meaning "diff obtain")
+vim.keymap.set("n", "do", function()
+	if vim.wo.diff then
+		vim.cmd("normal! do")
+	else
+		require("config.core.doc_popup").hover()
+	end
+end, { desc = "Open symbol docs in a popup" })

@@ -1,10 +1,8 @@
--- Opens the docs of the selected completion item in a large, focused window.
-local cmp = require("cmp")
+-- Shows docs (of a completion item, or of the symbol under the cursor) in a large, focused window.
 
-local function open(lines)
+local function open(lines, resume_insert)
 	local line_nr, col = unpack(vim.api.nvim_win_get_cursor(0))
 	local source_win = vim.api.nvim_get_current_win()
-	cmp.close()
 	vim.cmd.stopinsert()
 
 	local buf = vim.api.nvim_create_buf(false, true)
@@ -34,12 +32,14 @@ local function open(lines)
 	map("<C-j>", "3<C-e>")
 	map("<C-k>", "3<C-y>")
 
-	-- close and go back to typing where you were
+	-- close and go back to where you were
 	local function close()
 		vim.api.nvim_win_close(win, true)
 		vim.api.nvim_set_current_win(source_win)
 		vim.api.nvim_win_set_cursor(source_win, { line_nr, col })
-		if col >= #vim.api.nvim_get_current_line() then
+		if not resume_insert then
+			return
+		elseif col >= #vim.api.nvim_get_current_line() then
 			vim.cmd("startinsert!")
 		else
 			vim.cmd.startinsert()
@@ -49,7 +49,11 @@ local function open(lines)
 	map("<Esc>", close)
 end
 
-return function(fallback)
+local M = {}
+
+-- insert mode: docs of the highlighted completion item
+function M.completion(fallback)
+	local cmp = require("cmp")
 	local entry = cmp.visible() and cmp.get_selected_entry()
 	if not entry then
 		return fallback()
@@ -61,6 +65,25 @@ return function(fallback)
 			vim.notify("No docs for this suggestion", vim.log.levels.WARN)
 			return
 		end
-		open(lines)
+		cmp.close()
+		open(lines, true)
 	end))
 end
+
+-- normal mode: docs of the symbol under the cursor
+function M.hover()
+	local params = function(client)
+		return vim.lsp.util.make_position_params(0, client.offset_encoding)
+	end
+	vim.lsp.buf_request_all(0, "textDocument/hover", params, function(results)
+		for _, response in pairs(results) do
+			local contents = response.result and response.result.contents
+			if contents then
+				return open(vim.lsp.util.convert_input_to_markdown_lines(contents), false)
+			end
+		end
+		vim.notify("No docs for this symbol", vim.log.levels.WARN)
+	end)
+end
+
+return M
