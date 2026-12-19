@@ -1,0 +1,14 @@
+#!/bin/sh
+# Root helper: sets one of three fixed CPU power modes. Install a root-owned copy:
+#   sudo install -m 755 power-mode-root /usr/local/bin/power-mode-root
+case "$1" in
+  saver)       boost=0 epp=power ;;
+  balanced)    boost=1 epp=balance_performance ;;
+  performance) boost=1 epp=performance ;;
+  *) echo "usage: $0 saver|balanced|performance" >&2; exit 1 ;;
+esac
+cpu=/sys/devices/system/cpu
+echo "$boost" > $cpu/cpufreq/boost || exit 1
+for f in $cpu/cpu*/cpufreq/energy_performance_preference; do
+  echo "$epp" > "$f" || exit 1
+done

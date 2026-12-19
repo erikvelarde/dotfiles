@@ -6,6 +6,7 @@ start() {
   pkill -x polybar
   eww -c "$cfg" open sidebar
   "$cfg/scripts/notify_ctl" init &
+  "$cfg/scripts/power_mode" restore &
 }
 
 case "$1" in

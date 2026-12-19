@@ -144,6 +144,11 @@ tooltip label { color: $white; }
 .autoc:hover { color: $yellow; }
 .btempty { color: $dim; padding: 14px 0; }
 
+// ---------- power mode ----------
+.power .icon { color: $blue; }
+.power.saver .icon { color: $green; }
+.power.performance .icon { color: $red; }
+
 // ---------- battery ----------
 .battery .icon { color: $green; }
 .battery.charging .icon { color: $cyan; }

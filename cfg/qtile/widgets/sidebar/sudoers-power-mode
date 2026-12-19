@@ -1,0 +1,3 @@
+# Lets the bar switch power modes without a password (only these three commands).
+# Install:  sudo install -m 440 sudoers-power-mode /etc/sudoers.d/power-mode
+erick ALL=(root) NOPASSWD: /usr/local/bin/power-mode-root saver, /usr/local/bin/power-mode-root balanced, /usr/local/bin/power-mode-root performance

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# power_mode status | set <saver|balanced|performance> | restore
+state="${XDG_STATE_HOME:-$HOME/.local/state}/power-mode"
+cpu=/sys/devices/system/cpu
+
+status() {
+  local boost epp
+  boost=$(cat $cpu/cpufreq/boost 2>/dev/null)
+  epp=$(cat $cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null)
+  case "$boost:$epp" in
+    0:power)               echo saver ;;
+    1:balance_performance) echo balanced ;;
+    1:performance)         echo performance ;;
+    *)                     echo custom ;;
+  esac
+}
+
+apply() {
+  if ! sudo -n /usr/local/bin/power-mode-root "$1"; then
+    notify-send "Power mode" "Could not switch. Is the helper installed?"
+    return 1
+  fi
+  mkdir -p "${state%/*}" && echo "$1" >"$state"
+  eww -c ~/.config/qtile/widgets/sidebar update power_mode="$1"
+}
+
+case "$1" in
+  status)  status ;;
+  set)     apply "$2" ;;
+  restore) [[ -r $state ]] && apply "$(<"$state")" ;;
+  *) echo "usage: $0 status | set <mode> | restore" >&2; exit 1 ;;
+esac

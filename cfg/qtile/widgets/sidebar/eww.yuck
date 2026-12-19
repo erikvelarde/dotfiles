@@ -11,6 +11,7 @@
 (defvar eye_temp 3500)
 (defpoll bt :interval "5s" :initial "{\"on\":false,\"connected\":0,\"icon\":\"\",\"name\":\"\",\"battery\":-1}" "~/.config/qtile/widgets/sidebar/scripts/bluetooth status")
 (defpoll bat :interval "10s" :initial "{\"present\":false,\"cap\":0,\"icon\":\"\",\"status\":\"\",\"class\":\"normal\",\"ac\":false,\"power_w\":0,\"volt_v\":0,\"energy_now_wh\":0,\"energy_full_wh\":0,\"energy_design_wh\":0,\"health\":0,\"cycles\":0,\"tech\":\"\",\"model\":\"\",\"mfr\":\"\",\"time\":\"\",\"time_label\":\"\"}" "~/.config/qtile/widgets/sidebar/scripts/battery")
+(defpoll power_mode :interval "5s" :initial "custom" "~/.config/qtile/widgets/sidebar/scripts/power_mode status")
 (defvar settings_open false)
 (defvar notif_popups "[]")
 (defvar notif_history "[]")
@@ -111,6 +112,27 @@
       (scale :class "sscale" :hexpand true :min 0 :max 101 :value {volume.vol}
              :onchange "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ {}%")
       (button :class "volbtn" :onclick "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" "+"))))
+
+;; ---------- power mode ----------
+(defwidget power_w []
+  (eventbox :cursor "pointer" :onclick "~/.config/qtile/widgets/sidebar/scripts/popup toggle power &"
+    (box :class "module power ${power_mode}" :tooltip "Power mode: ${power_mode}"
+      (label :class "icon" :text {power_mode == "saver" ? "󰌪" : (power_mode == "performance" ? "󰓅" : "󰾅")}))))
+
+(defwidget pmode [mode icon title sub]
+  (eventbox :cursor "pointer" :onclick "~/.config/qtile/widgets/sidebar/scripts/power_mode set ${mode} &"
+    (box :class "dev ${power_mode == mode ? 'connected' : ''}" :space-evenly false :spacing 10
+      (label :class "dicon" :text icon)
+      (box :orientation "v" :space-evenly false
+        (label :class "dname" :halign "start" :text title)
+        (label :class "dsub" :halign "start" :text sub)))))
+
+(defwidget power_menu_w []
+  (box :class "btmenu" :orientation "v" :space-evenly false :spacing 6
+    (label :class "bttitle" :halign "start" :text "Power mode")
+    (pmode :mode "saver" :icon "󰌪" :title "Battery saver" :sub "No boost, less heat, slower")
+    (pmode :mode "balanced" :icon "󰾅" :title "Balanced" :sub "Normal default")
+    (pmode :mode "performance" :icon "󰓅" :title "Performance" :sub "Fastest, most heat")))
 
 ;; ---------- battery ----------
 (defwidget battery_w []
@@ -348,7 +370,7 @@
   (centerbox :class "bar" :orientation "h"
     (box :halign "start" :space-evenly false :spacing 6 (workspaces_w) (system_w))
     (box :halign "center" (clock_w))
-    (box :halign "end" :space-evenly false :spacing 6 (controls_w) (quick_w) (settings_w) (battery_w))))
+    (box :halign "end" :space-evenly false :spacing 6 (controls_w) (quick_w) (settings_w) (power_w) (battery_w))))
 
 ;; ---------- window ----------
 (defwindow sidebar
@@ -375,6 +397,14 @@
   :stacking "fg"
   :wm-ignore false
   (volume_menu_w))
+
+(defwindow power_menu
+  :monitor 0
+  :geometry (geometry :x "8px" :y "38px" :width "300px" :anchor "top right")
+  :windowtype "dock"
+  :stacking "fg"
+  :wm-ignore false
+  (power_menu_w))
 
 (defwindow battery_menu
   :monitor 0
