@@ -51,15 +51,19 @@
   typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=$'\uF303'
 
   # CUSTOM SEGMENT: user@path with different colors
-  # Home prefix is removed; long paths are shortened to …/last/three/dirs
+  # Home prefix is removed; parent dirs are abbreviated only on overflow
   function prompt_userpath() {
     local current_path="${PWD/#$HOME\//}"
     [[ $PWD == $HOME ]] && current_path='~'
 
-    local -a parts=(${(s:/:)current_path})
-    if (( ${#parts} > 4 )); then
-      current_path="…/${(j:/:)parts[-3,-1]}"
-    fi
+    # On overflow, cut parent dirs to their first letter (.dir keeps the dot),
+    # left to right, until it fits. The current dir always stays whole.
+    local -a parts=("${(@s:/:)current_path}")
+    local -i i max=$(( COLUMNS - 35 ))  # room for icon, user@ and git status
+    for (( i = 1; i < $#parts && ${#${(j:/:)parts}} > max; i++ )); do
+      [[ $parts[i] == .* ]] && parts[i]=${parts[i][1,2]} || parts[i]=${parts[i][1]}
+    done
+    current_path=${(j:/:)parts}
 
     local lock=''
     [[ -w $PWD ]] || lock=" %F{$red}"$'\uF023'
