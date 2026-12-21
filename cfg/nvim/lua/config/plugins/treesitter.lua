@@ -21,8 +21,8 @@ return {
 					enable = true,
 				},
 				tree_docs = { enable = true },
-				-- enable indentation
-				indent = { enable = true },
+				-- indentation disabled: 'o'/Enter just copy the current line's indent
+				indent = { enable = false },
 				-- enable autotagging (w/ nvim-ts-autotag plugin)
 				autotag = { enable = true },
 				-- ensure these language parsers are installed

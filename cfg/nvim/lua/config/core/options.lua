@@ -17,6 +17,16 @@ opt.shiftwidth = 2 -- 2 spaces for indent width
 opt.tabstop = 2 -- 2 spaces for tabs (prettier default)
 opt.expandtab = true -- expand tab to spaces
 opt.autoindent = true -- copy indent from current line when starting new one
+opt.smartindent = false
+opt.cindent = false
+-- filetype plugins set indentexpr (e.g. lua/go/rust); clear it so 'o' only copies the indent
+vim.api.nvim_create_autocmd({ "FileType", "BufEnter" }, {
+	callback = function()
+		vim.bo.indentexpr = ""
+		vim.bo.smartindent = false
+		vim.bo.cindent = false
+	end,
+})
 
 -- line wrapping
 opt.wrap = false -- disable line wrapping

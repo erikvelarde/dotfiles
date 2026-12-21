@@ -11,7 +11,7 @@ vim.lsp.enable("rust_analyzer", true)
 -- insert function parameters as placeholders when accepting a completion
 vim.lsp.config("gopls", { settings = { gopls = { usePlaceholders = true } } })
 vim.lsp.enable("gopls", true)
-vim.lsp.enable("clangd", false)
+vim.lsp.enable("clangd", true)
 -- TODO: integrate the another programming language that I work with.
 --
 require("config.languages.java")

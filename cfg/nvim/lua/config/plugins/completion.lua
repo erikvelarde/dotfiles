@@ -13,6 +13,13 @@ return {
 
 		require("luasnip.loaders.from_vscode").lazy_load({ priority = 10 })
 
+		-- forget a snippet session once you leave its region, so <Tab> can't jump to a stale snippet node
+		luasnip.config.setup({
+			history = false,
+			region_check_events = "CursorMoved,InsertEnter",
+			delete_check_events = "TextChanged,InsertLeave",
+		})
+
 		vim.opt.completeopt = "menu,menuone,noselect"
 
 		cmp.setup({
@@ -49,8 +56,8 @@ return {
 				["<Tab>"] = cmp.mapping(function(fallback)
 					if cmp.visible() then
 						cmp.select_next_item()
-					elseif luasnip.expand_or_jumpable() then
-						luasnip.expand_or_jump()
+					elseif luasnip.in_snippet() and luasnip.jumpable(1) then
+						luasnip.jump(1)
 					else
 						fallback()
 					end
@@ -58,7 +65,7 @@ return {
 				["<S-Tab>"] = cmp.mapping(function(fallback)
 					if cmp.visible() then
 						cmp.select_prev_item()
-					elseif luasnip.jumpable(-1) then
+					elseif luasnip.in_snippet() and luasnip.jumpable(-1) then
 						luasnip.jump(-1)
 					else
 						fallback()
