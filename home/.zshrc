@@ -66,6 +66,25 @@ export NVM_DIR="$HOME/.nvm"
 set -o vi
 bindkey -M viins 'jk' vi-cmd-mode
 
+# Cursor shape shows the mode: beam = insert, block = normal, underline = visual
+# (in visual mode "i" starts a text object like iw; press Esc first to insert)
+function _vi_cursor_shape() {
+  if [[ $KEYMAP != vicmd ]]; then
+    print -n '\e[6 q'
+  elif (( REGION_ACTIVE )); then
+    print -n '\e[4 q'
+  else
+    print -n '\e[2 q'
+  fi
+}
+# give commands the terminal's default cursor back
+function _vi_cursor_reset() { print -n '\e[0 q' }
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-init _vi_cursor_shape
+add-zle-hook-widget keymap-select _vi_cursor_shape
+add-zle-hook-widget line-pre-redraw _vi_cursor_shape
+add-zle-hook-widget line-finish _vi_cursor_reset
+
 # Load Angular CLI autocompletion.
 # source <(ng completion script)
 export PATH=/home/erick/.nvm/versions/node/v18.16.1/bin:/usr/condabin:/home/erick/.cargo/bin:/sbin:/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/home/erick/.config/pycopy
