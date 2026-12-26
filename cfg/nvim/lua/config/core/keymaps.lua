@@ -328,3 +328,8 @@ vim.keymap.set("n", "dp", function()
 		require("config.core.doc_popup").diagnostic()
 	end
 end, { desc = "Explain line errors in a popup" })
+
+-- import the symbol under the cursor
+vim.keymap.set("n", "du", function()
+	require("config.core.auto_import").import()
+end, { desc = "Import symbol under cursor" })

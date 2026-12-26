@@ -21,6 +21,7 @@ return {
 		})
 
 		vim.opt.completeopt = "menu,menuone,noselect"
+		vim.opt.pumheight = 10 -- keep the menu compact
 
 		cmp.setup({
 			snippet = {
@@ -33,6 +34,8 @@ return {
 					border = "rounded",
 					winhighlight = "Normal:Normal,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
 					scrollbar = false,
+					side_padding = 0,
+					col_offset = -3, -- line the names up with the typed text
 				},
 				documentation = {
 					border = "rounded",
@@ -54,18 +57,14 @@ return {
 				["<C-e>"] = cmp.mapping.abort(),
 				["<CR>"] = cmp.mapping.confirm({ select = true }),
 				["<Tab>"] = cmp.mapping(function(fallback)
-					if cmp.visible() then
-						cmp.select_next_item()
-					elseif luasnip.in_snippet() and luasnip.jumpable(1) then
+					if luasnip.in_snippet() and luasnip.jumpable(1) then
 						luasnip.jump(1)
 					else
 						fallback()
 					end
 				end, { "i", "s" }),
 				["<S-Tab>"] = cmp.mapping(function(fallback)
-					if cmp.visible() then
-						cmp.select_prev_item()
-					elseif luasnip.in_snippet() and luasnip.jumpable(-1) then
+					if luasnip.in_snippet() and luasnip.jumpable(-1) then
 						luasnip.jump(-1)
 					else
 						fallback()
@@ -84,47 +83,43 @@ return {
 				{ name = "path" },
 			}),
 			formatting = {
-				fields = { "abbr", "kind" }, -- Changed order to put kind on the right
-				format = function(entry, vim_item)
-					-- Abbreviated category names for the right side
-					local kind_abbr = {
-						Text = "txt",
-						Method = "mtd",
-						Function = "fn",
-						Constructor = "ctor",
-						Field = "fld",
-						Variable = "var",
-						Class = "cls",
-						Interface = "iface",
-						Module = "mod",
-						Property = "prop",
-						Unit = "unit",
-						Value = "val",
-						Enum = "enum",
-						Keyword = "kw",
-						Snippet = "snip",
-						Color = "color",
-						File = "file",
-						Reference = "ref",
-						Folder = "dir",
-						EnumMember = "emem",
-						Constant = "const",
-						Struct = "struct",
-						Event = "event",
-						Operator = "op",
-						TypeParameter = "type",
+				fields = { "kind", "abbr", "menu" }, -- icon, name, category
+				format = function(_, vim_item)
+					local icons = {
+						Text = "",
+						Method = "",
+						Function = "",
+						Constructor = "",
+						Field = "",
+						Variable = "",
+						Class = "",
+						Interface = "",
+						Module = "",
+						Property = "",
+						Unit = "",
+						Value = "",
+						Enum = "",
+						Keyword = "",
+						Snippet = "",
+						Color = "",
+						File = "",
+						Reference = "",
+						Folder = "",
+						EnumMember = "",
+						Constant = "",
+						Struct = "",
+						Event = "",
+						Operator = "",
+						TypeParameter = "",
 					}
 
-					-- Set abbreviated text on the right
-					vim_item.kind = string.format(" %s ", kind_abbr[vim_item.kind] or vim_item.kind)
+					local kind = vim_item.kind
+					vim_item.kind = string.format(" %s ", icons[kind] or " ")
+					vim_item.menu = string.format(" %s ", (kind or ""):lower())
 
-					-- Don't show source hints in the menu anymore since we have limited space
-					vim_item.menu = ""
-
-					-- Truncate completion text if needed to make room for category
-					local max_width = 40
-					if #vim_item.abbr > max_width then
-						vim_item.abbr = string.sub(vim_item.abbr, 1, max_width - 3) .. "..."
+					-- truncate long names, safe for multibyte characters
+					if vim.fn.strchars(vim_item.abbr) > 40 then
+						vim_item.abbr = vim.fn.strcharpart(vim_item.abbr, 0, 39) .. "…"
 					end
 
 					return vim_item
@@ -148,59 +143,6 @@ return {
 					cmp.config.compare.order,
 				},
 			},
-		})
-
-		-- Custom highlights for text-only UI with different colors
-		vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#444444", bg = "NONE" })
-		vim.api.nvim_set_hl(0, "NormalFloat", { bg = "NONE" })
-		vim.api.nvim_set_hl(0, "Pmenu", { bg = "NONE" })
-
-		-- Main completion text (left side)
-		vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#c0caf5" })
-		vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#7aa2f7", bold = true })
-		vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#7aa2f7", bold = true })
-		-- Ensure normal menu items have good visibility
-		vim.api.nvim_set_hl(0, "Pmenu", { fg = "#c0caf5", bg = "#1a1b26" })
-
-		-- Category labels on the right side with different colors
-		-- Using subtle, professional colors
-		vim.api.nvim_set_hl(0, "CmpItemKindText", { fg = "#73daca", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindMethod", { fg = "#ff9e64", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindFunction", { fg = "#7aa2f7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindConstructor", { fg = "#e0af68", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindField", { fg = "#bb9af7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindVariable", { fg = "#9ece6a", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindClass", { fg = "#ff9e64", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindInterface", { fg = "#7dcfff", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindModule", { fg = "#f7768e", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindProperty", { fg = "#bb9af7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindUnit", { fg = "#73daca", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindValue", { fg = "#9ece6a", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindEnum", { fg = "#ff9e64", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindKeyword", { fg = "#f7768e", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindSnippet", { fg = "#e0af68", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindColor", { fg = "#7dcfff", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindFile", { fg = "#7aa2f7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindReference", { fg = "#bb9af7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindFolder", { fg = "#7aa2f7", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindEnumMember", { fg = "#ff9e64", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindConstant", { fg = "#9ece6a", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindStruct", { fg = "#e0af68", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindEvent", { fg = "#f7768e", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindOperator", { fg = "#73daca", bg = "#1a1b26", italic = false })
-		vim.api.nvim_set_hl(0, "CmpItemKindTypeParameter", { fg = "#7dcfff", bg = "#1a1b26", italic = false })
-
-		-- Fallback for any other types
-		vim.api.nvim_set_hl(0, "CmpItemKind", { fg = "#bb9af7", bg = "#1a1b26", italic = false })
-
-		-- Selection highlights - improved visibility
-		vim.api.nvim_set_hl(0, "PmenuSel", { bg = "#4361ee", fg = "#ffffff", bold = true })
-		vim.api.nvim_set_hl(0, "CmpItemAbbrSelected", { fg = "#ffffff", bold = true })
-		vim.api.nvim_set_hl(0, "CmpItemKindSelected", {
-			fg = "#ffffff",
-			bg = "#4361ee",
-			bold = true,
-			italic = false,
 		})
 	end,
 }
