@@ -80,6 +80,10 @@ keymap.set("n", "<leader>w", ":bnext <CR>==", { silent = true })
 keymap.set("n", "<leader>q", ":bprevious <CR>==", { silent = true })
 keymap.set("n", "<leader>x", ":bdelete <CR>==", { silent = true })
 
+-- previous / next tab (nowait: don't wait for longer maps like "]t" or "[d")
+keymap.set("n", "[", "<cmd>tabprevious<CR>", { silent = true, nowait = true, desc = "Previous tab" })
+keymap.set("n", "]", "<cmd>tabnext<CR>", { silent = true, nowait = true, desc = "Next tab" })
+
 -- quotes, square "and curly brackets" completition
 -- exaple text ->  "example text"
 keymap.set("x", '"', 'di "<ESC>pa" <ESC>x', { silent = true })

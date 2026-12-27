@@ -9,11 +9,19 @@ export FZF_DEFAULT_OPTS="
   --color=marker:#ff79c6,spinner:#ffb86c,header:#6272a4
 "
 
-sessions=$(tmux list-sessions -F "#S" 2>/dev/null)
+# Most recently used sessions first
+sessions=$(tmux list-sessions -F '#{session_last_attached} #{session_name}' 2>/dev/null |
+    sort -rn | cut -d' ' -f2-)
 
 if [[ -z "$sessions" ]]; then
     echo "󰚌 No active tmux sessions."
     exit 1
+fi
+
+# Move the current session to the bottom, so the previous one is on top
+if [[ -n "$TMUX" ]]; then
+    current=$(tmux display-message -p '#S')
+    sessions=$(grep -vxF -- "$current" <<< "$sessions"; echo "$current")
 fi
 
 result=$(echo "$sessions" | fzf-tmux -p 80%,60% -- \

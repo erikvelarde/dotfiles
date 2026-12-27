@@ -19,10 +19,30 @@ opt.expandtab = true -- expand tab to spaces
 opt.autoindent = true -- copy indent from current line when starting new one
 opt.smartindent = false
 opt.cindent = false
--- filetype plugins set indentexpr (e.g. lua/go/rust); clear it so 'o' only copies the indent
+-- copy the previous line's indent, plus one level after an opening (, { or [
+function _G.bracket_indent()
+	local prev = vim.fn.prevnonblank(vim.v.lnum - 1)
+	if prev == 0 then
+		return 0
+	end
+	-- ignore trailing comments and spaces
+	local text = vim.fn.getline(prev):gsub("%s+//.*$", ""):gsub("%s+%-%-.*$", ""):gsub("%s+#.*$", ""):gsub("%s+$", "")
+	local indent = vim.fn.indent(prev)
+	if text:match("[%(%[{]$") then
+		indent = indent + vim.fn.shiftwidth()
+	end
+	if vim.fn.getline(vim.v.lnum):match("^%s*[%)%]}]") then
+		indent = indent - vim.fn.shiftwidth()
+	end
+	return math.max(indent, 0)
+end
+
+-- replace the filetype plugins' indentexpr with the rule above
 vim.api.nvim_create_autocmd({ "FileType", "BufEnter" }, {
 	callback = function()
-		vim.bo.indentexpr = ""
+		vim.bo.indentexpr = "v:lua.bracket_indent()"
+		vim.bo.indentkeys = "0},0),0],!^F,o,O"
+		vim.bo.autoindent = true -- indent/php.vim turns it off
 		vim.bo.smartindent = false
 		vim.bo.cindent = false
 	end,
