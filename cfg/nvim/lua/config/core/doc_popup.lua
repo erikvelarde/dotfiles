@@ -25,6 +25,9 @@ local function open(lines, resume_insert)
 	vim.wo[win].wrap = true
 	vim.wo[win].linebreak = true
 	vim.wo[win].conceallevel = 2
+	-- "minimal" hides the line numbers, so turn them back on
+	vim.wo[win].number = true
+	vim.wo[win].relativenumber = true
 
 	local function map(lhs, rhs)
 		vim.keymap.set("n", lhs, rhs, { buffer = buf, nowait = true, silent = true })
